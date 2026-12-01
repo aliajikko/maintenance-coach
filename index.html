@@ -297,6 +297,7 @@
   .pb{color:#fff}.rest{color:#fff}
   [data-theme=dark] .pb,[data-theme=dark] .rest,[data-theme=dark] .rest button{color:#150f2a}
   .fg span{border-radius:999px}
+  .prog .lw{font-size:11px;color:var(--muted2);margin-top:4px}
 </style>
 </head>
 <body>
@@ -347,7 +348,7 @@
     <div id="gCards"></div>
     <button class="save" id="gAddEx">+ Add exercise</button>
     <div class="card"><h2>Repeat a past session</h2><div id="gCopy"></div></div>
-    <div class="card"><h2>Sets per muscle group <em>last 7 days</em></h2><div id="gSets"></div><div class="tip">Research points to roughly 10 or more hard sets per muscle group per week for growth. Each bar fills at 10. Warm-up sets are not counted.</div></div>
+    <div class="card"><h2>Sets per muscle group <em>this week, Sunday to Saturday</em></h2><div id="gSets"></div><div class="tip">Research points to roughly 10 or more hard sets per muscle group per week for growth. Each bar fills at 10. Compound lifts also count <b>half a set</b> for the muscles that assist, so a row adds half a set to your arms: the 2025 dose-response analysis found that this way of counting predicts growth best. Warm-up sets are not counted. The week starts on Sunday, your first gym day.</div></div>
     <div class="card"><h2>Exercise progress</h2><div id="gProg"></div></div>
     <div class="sheet" id="gSheet" style="display:none"><div class="wrap">
       <div class="sh"><h3>Add exercise</h3><button class="btn2" id="pClose">Close</button></div>
@@ -355,7 +356,7 @@
       <div class="chips" id="pChips" style="margin-top:12px"></div>
       <div id="pList"></div>
       <div class="card"><h2>Add your own</h2><input type="text" id="pName" placeholder="Exercise name">
-        <div class="row"><div><label>Muscle group</label><select id="pGroup"></select></div></div><div class="row"><div><label>Weight I type in is</label><select id="pLoad"><option value="total">Total (stack machine)</option><option value="side">Per side (plate-loaded)</option><option value="each">Per hand (dumbbells)</option></select></div><div><label>Left and right</label><select id="pUni"><option value="0">Together</option><option value="1">Logged separately</option></select></div></div><button class="save" id="pAdd">Add exercise</button></div>
+        <div class="row"><div><label>Muscle group</label><select id="pGroup"></select></div></div><div class="row"><div><label>Weight I type in is</label><select id="pLoad"><option value="total">Total (stack machine)</option><option value="side">Per side (plate-loaded)</option><option value="assist">Assisted (machine helps you)</option><option value="each">Per hand (dumbbells)</option></select></div><div><label>Left and right</label><select id="pUni"><option value="0">Together</option><option value="1">Logged separately</option></select></div></div><button class="save" id="pAdd">Add exercise</button></div>
     </div></div>
   </section>
 
@@ -468,6 +469,7 @@ const LIB=[
  ["Chest-supported row","Back","Mid-back, lats","Biceps, rear shoulders"],
  ["Single-arm dumbbell row","Back","Lats, mid-back","Biceps, core"],
  ["Assisted pull-up","Back","Lats","Biceps, mid-back"],
+ ["Assisted dip","Arms","Triceps, lower chest","Front shoulders"],
  ["Straight-arm pulldown","Back","Lats","Triceps (long head), core"],
  ["Back extension","Back","Lower back (spinal erectors)","Glutes, hamstrings"],
  ["Dumbbell shoulder press","Shoulders","Front and side shoulders","Triceps, upper chest"],
@@ -596,6 +598,7 @@ const FORM={
 "Seated row":"Sit tall with a slight knee bend. Pull the handle to your lower ribs, squeeze shoulder blades together, then let the arms go long without rounding.",
 "Chest-supported row":"Chest on the pad, neck neutral. Pull elbows back past your ribs and squeeze, then lower fully.",
 "Single-arm dumbbell row":"One hand and knee on a bench, flat back. Pull the dumbbell toward your hip, elbow close to your side, without twisting.",
+"Assisted dip":"Kneel or stand on the pad, hands on the bars. Lower until your upper arms are about level with the floor, leaning slightly forward, then press back up. Less counterweight means more of your own weight.",
 "Assisted pull-up":"Start from a full hang. Pull your chest toward the bar by driving elbows down, then lower all the way under control.",
 "Straight-arm pulldown":"Arms nearly straight, slight hip hinge. Sweep the bar down to your thighs using your lats, then return slowly.",
 "Back extension":"Pad just below the hips. Hinge down with a flat back, then lift until your body is straight. Do not over-arch at the top.",
@@ -633,7 +636,7 @@ const AREA={hips:"Hips",hams:"Hamstrings",back:"Lower back"};
 
 const LEARN=[
  ["Weight training",[
-  ["How much lifting do you need to grow?","A 2025 analysis of 67 studies found muscle growth keeps rising as weekly sets go up, but each extra set adds less. Around 10 or more hard sets per muscle group per week captures most of the benefit.","Your three sessions can cover this if each muscle group gets about 4 sets, hit twice a week. Check the Sets per muscle group bars on the Gym tab.","Pelland et al., Sports Medicine 2025","https://link.springer.com/article/10.1007/s40279-025-02344-w"],
+  ["How much lifting do you need to grow?","A 2025 analysis of 67 studies found muscle growth keeps rising as weekly sets go up, but each extra set adds less. Around 10 or more hard sets per muscle group per week captures most of the benefit. The analysis counted sets for muscles that only assist, like the biceps in a row, as half a set, and that method fit the data best.","Your three sessions can cover this if each muscle group gets about 4 sets, hit twice a week. Check the Sets per muscle group bars on the Gym tab.","Pelland et al., Sports Medicine 2025","https://link.springer.com/article/10.1007/s40279-025-02344-w"],
   ["Heavy or light weights?","A meta-analysis of 21 studies found similar muscle growth with light loads (under 60% of your max) and heavy loads, as long as sets were pushed hard. Heavier loads were better for maximum strength.","Machines and moderate weights for 8 to 15 reps are a perfectly good way to build muscle. What matters is that the last few reps are hard.","Schoenfeld et al., J Strength Cond Res 2017","https://pubmed.ncbi.nlm.nih.gov/28834797/"],
   ["Do you have to train to failure?","A review of 15 studies found no clear muscle-growth advantage to reaching complete failure compared with stopping shortly before it.","Finish most sets with 1 to 3 good reps left in the tank. You recover faster and can keep quality up across all sets.","Refalo et al., Sports Medicine 2023","https://openrepository.aut.ac.nz/items/78679612-6ff4-4d00-95d1-7920d072a760"],
   ["Lifting and living longer","Pooling 16 long-term studies, muscle-strengthening activity was linked with a 10 to 17% lower risk of death, heart disease, cancer and diabetes. The largest benefit showed at roughly 30 to 60 minutes per week. These are associations from self-reported activity, so not proof of cause.","You already exceed this dose. Staying consistent for years matters more than adding more.","Momma et al., Br J Sports Med 2022","https://pubmed.ncbi.nlm.nih.gov/35228201/"]]],
@@ -668,13 +671,13 @@ function load(){
   return s;
 }
 function splitLifts(L){const o=[];L.forEach(l=>{const n=Math.max(1,Math.round(l.s||1));for(let i=0;i<n;i++)o.push(Object.assign({},l,{id:i?l.id+"-"+i:l.id,s:1,pb:i?false:!!l.pb}));});return o;}
-function save(quiet){ typeCache=null; if(!quiet){state.updated=Date.now();syncQueue();} try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+function save(quiet){ typeCache=null; bwCache=null; if(!quiet){state.updated=Date.now();syncQueue();} try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
 const $=id=>document.getElementById(id);
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function todayStr(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
 function shiftDay(ds,n){const d=new Date(ds+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 function dayIndex(ds,base){return Math.round((new Date(ds+"T12:00:00Z")-new Date(base+"T12:00:00Z"))/86400000);}
-function weekStart(ds){const d=new Date(ds+"T12:00:00Z");return shiftDay(ds,-((d.getUTCDay()+6)%7));}
+function weekStart(ds){const d=new Date(ds+"T12:00:00Z");return shiftDay(ds,-d.getUTCDay());}
 function nice(ds,long){return new Date(ds+"T12:00:00Z").toLocaleDateString(undefined,long?{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}:{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});}
 function monName(m){return new Date(m+"-15T12:00:00Z").toLocaleDateString(undefined,{month:"short",timeZone:"UTC"});}
 function fmt(n,d=0){return (n==null||isNaN(n))?"-":Number(n).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});}
@@ -685,7 +688,12 @@ function flash(btn,txt){const o=btn.textContent;btn.textContent=txt;setTimeout((
 function setEntry(date,vals){let e=state.entries.find(x=>x.date===date);if(!e){e={date};state.entries.push(e);}Object.keys(vals).forEach(k=>{if(vals[k]!=null)e[k]=vals[k];});state.entries.sort((a,b)=>a.date<b.date?-1:1);}
 function allEx(){return LIB.concat(state.customEx.map(c=>({name:c.name,group:c.group||"Other",prim:"",sec:""})));}
 function exInfo(name){return allEx().find(x=>x.name===name)||{name,group:"Other",prim:"",sec:""};}
-function score(l){return l.w>0?l.w*(1+l.r/30):l.r;}
+let bwCache=null;
+function bwOn(date){if(!bwCache)bwCache=state.entries.filter(e=>e.weight!=null).map(e=>[e.date,e.weight]);
+  let w=null;for(const x of bwCache){if(x[0]<=date)w=x[1];else break;}if(w==null&&bwCache.length)w=bwCache[bwCache.length-1][1];return w||80;}
+/* effective load: for assisted machines the counterweight helps you, so the load you move is bodyweight minus assistance */
+function effLoad(l){return cfg(l.ex).load==="assist"?Math.max(0,bwOn(l.date)-l.w):l.w;}
+function score(l){const e=effLoad(l);return e>0?e*(1+l.r/30):l.r;}
 
 /* ---------------- tabs ---------------- */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
@@ -795,9 +803,9 @@ function analyse(){
       h+=" Across the "+sp.length+" exercise"+(sp.length>1?"s":"")+" with enough history, your estimated strength is "+(Math.abs(avg)<2?"holding steady":(avg>0?"up <b>"+fmt(avg,0)+"%</b>":"down <b>"+fmt(-avg,0)+"%</b>"))+" on average."+(top.pct>2?" Your best mover is "+esc(top.n)+" at +"+fmt(top.pct,0)+"%.":"");
       if(wDown&&avg>=-2)h+=" Holding or gaining strength while your weight drops is the clearest sign that you are losing fat and keeping muscle.";}
     else h+=" Log the same exercises again next session and your strength trend will appear here.";
-    const sets=groupSets(shiftDay(t,-6),t);
-    const low=["Chest","Back","Quads & glutes","Hamstrings"].filter(g=>(sets[g]||0)<10);
-    if(g1&&low.length)h+=" In the last 7 days, "+low.join(", ").toLowerCase()+" got fewer than the roughly 10 weekly sets that research links with muscle growth.";
+    const lws=shiftDay(weekStart(t),-7),lwe=shiftDay(weekStart(t),-1),sets=groupSets(lws,lwe),lastWk=sessions(state.lifts,lws,lwe);
+    const low=["Chest","Back","Quads & glutes","Hamstrings"].filter(g=>(sets[g]?sets[g].t:0)<10);
+    if(lastWk&&low.length)h+=" Last week (Sunday to Saturday), "+low.join(", ").toLowerCase()+" got fewer than the roughly 10 weekly sets that research links with muscle growth, counting compound lifts as half a set for the muscles that assist.";
     const tag=(g1/4>=state.gymTarget-.5&&(avg==null||avg>=-2))?"good":"watch";
     out.push({k:"Strength training",tag,html:h,one:sp.length?"Strength is "+(Math.abs(avg)<2?"holding steady":(avg>0?"up "+fmt(avg,0)+"%":"down "+fmt(-avg,0)+"%")):"Gym sessions are being logged",act:g1/4<state.gymTarget-.5?"Log every session, even short ones, so this picture stays accurate.":"Try to beat last time by one rep or the next weight up on your first exercise each session."});
   }else out.push({k:"Strength training",tag:"info",one:"No gym sessions logged yet",html:"No gym sessions logged yet. Once you log the same exercise on two different days, this will show whether you are getting stronger or holding strength while losing weight.",act:"Log your next session on the Gym tab as you train."});
@@ -885,7 +893,7 @@ function drillMedia(k){return media(DPHOTO[k],fig(k));}
 
 function kg(w){return String(Math.round(w*100)/100);}
 function tsOf(l){if(l.ts)return l.ts;const n=Number(String(l.id).split("-")[0]);return n>1e15?Math.floor(n/1000):null;}
-function cfg(n){const c=(state.exCfg||{})[n]||{};return {load:c.load||(/per side/i.test(n)?"side":(/dumbbell|hammer curl|lateral raise/i.test(n)?"each":"total")),uni:c.uni!=null?c.uni:/single|one[- ]arm|one[- ]leg|unilateral/i.test(n)};}
+function cfg(n){const c=(state.exCfg||{})[n]||{};return {load:c.load||(/assist/i.test(n)?"assist":/per side/i.test(n)?"side":(/dumbbell|hammer curl|lateral raise/i.test(n)?"each":"total")),uni:c.uni!=null?c.uni:/single|one[- ]arm|one[- ]leg|unilateral/i.test(n)};}
 function setCfg(n,k,v){state.exCfg=state.exCfg||{};(state.exCfg[n]=state.exCfg[n]||{})[k]=v;}
 function fixSides(n){if(!cfg(n).uni)return;const by={};state.lifts.forEach(l=>{if(l.ex===n)(by[l.date]=by[l.date]||[]).push(l);});
   Object.values(by).forEach(a=>{let i=0;a.forEach(l=>{if(!l.side){l.side=i%2?"R":"L";i++;}});});}
@@ -897,9 +905,9 @@ function classify(sets){
   const sc=sets.map(score),best=Math.max(...sc),top=sc.findIndex(v=>v>=best*.9),out=[];
   sets.forEach((s,i)=>{
     if(s.t){out.push(s.t);return;}
-    if(i<top&&sc[i]<best*.8){out.push("w");return;}
+    if(i<top&&sc[i]<best*.8-.05){out.push("w");return;}
     if(i>0){const p=sets[i-1],a=tsOf(s),b=tsOf(p),gap=(a&&b)?(a-b)/1000:null;
-      if(s.w>0&&p.w>0&&s.w<=p.w*.9&&gap!=null&&gap>0&&gap<=75&&out[i-1]!=="w"){out.push("d");return;}}
+      const es=effLoad(s),ep=effLoad(p);if(es>0&&ep>0&&es<=ep*.9&&gap!=null&&gap>0&&gap<=75&&out[i-1]!=="w"){out.push("d");return;}}
     out.push("n");});
   return out;
 }
@@ -910,7 +918,23 @@ function typ(l){return types()[l.id]||"n";}
 function isWork(l){return typ(l)!=="w";}
 function isTop(l){const t=typ(l);return t==="n"||t==="f";}
 function setCount(L){const by={};L.filter(isWork).forEach(l=>{const o=by[l.ex]=by[l.ex]||{L:0,R:0,N:0};o[l.side||"N"]++;});return Object.values(by).reduce((a,o)=>a+o.N+Math.max(o.L,o.R),0);}
-function groupSets(from,to){const by={};state.lifts.filter(l=>l.date>=from&&l.date<=to).forEach(l=>{const g=exInfo(l.ex).group;(by[g]=by[g]||[]).push(l);});const o={};Object.keys(by).forEach(g=>{o[g]=setCount(by[g]);});return o;}
+const SECG={"Flat bench press (kg per side)":["Shoulders","Arms"],"Smith machine chest press":["Shoulders","Arms"],"Dumbbell chest press":["Shoulders","Arms"],"Incline dumbbell press":["Shoulders","Arms"],"Incline Smith press":["Shoulders","Arms"],"Machine chest press":["Shoulders","Arms"],"Chest fly machine":["Shoulders"],"Cable fly":["Shoulders"],"Push-up":["Shoulders","Arms"],
+ "Lat pulldown":["Arms"],"Seated row":["Arms","Shoulders"],"Chest-supported row":["Arms","Shoulders"],"Single-arm dumbbell row":["Arms","Shoulders"],"Assisted pull-up":["Arms"],"Back extension":["Quads & glutes","Hamstrings"],
+ "Dumbbell shoulder press":["Arms"],"Machine shoulder press":["Arms"],"Rear delt fly":["Back"],"Face pull":["Back"],"Assisted dip":["Chest","Shoulders"],
+ "Glute machine":["Hamstrings"],"Hip thrust":["Hamstrings"],"Romanian deadlift":["Quads & glutes","Back"]};
+function secOf(n){if(SECG[n])return SECG[n];if(LIB.some(x=>x.name===n))return [];const g=exInfo(n).group,t=n.toLowerCase();
+  if(/hip thrust|glute bridge|kickback/.test(t))return ["Hamstrings"];
+  if(/deadlift|rdl|good morning/.test(t))return ["Quads & glutes","Back"];
+  if(/dip/.test(t))return ["Chest","Shoulders"];
+  if(/row/.test(t))return ["Arms","Shoulders"];
+  if(/pulldown|pull-?up|chin/.test(t))return ["Arms"];
+  if(/press|push/.test(t)&&g==="Chest")return ["Shoulders","Arms"];
+  if(/press/.test(t)&&g==="Shoulders")return ["Arms"];
+  return [];}
+function groupSets(from,to){const byEx={},o={};state.lifts.filter(l=>l.date>=from&&l.date<=to).forEach(l=>{(byEx[l.ex]=byEx[l.ex]||[]).push(l);});
+  const add=(g,k,v)=>{o[g]=o[g]||{d:0,i:0,t:0};o[g][k]+=v;o[g].t+=v;};
+  Object.keys(byEx).forEach(n=>{const c=setCount(byEx[n]);if(!c)return;const g=exInfo(n).group;add(g,"d",c);secOf(n).forEach(x=>{if(x!==g)add(x,"i",c*.5);});});return o;}
+function fs(v){return v%1?v.toFixed(1):String(v);}
 function dayLifts(d){return state.lifts.filter(l=>l.date===d);}
 function exLifts(n){return state.lifts.filter(l=>l.ex===n&&isTop(l));}
 function prevSession(n,d){const ds=[...new Set(state.lifts.filter(l=>l.ex===n&&l.date<d).map(l=>l.date))].sort(),pd=ds[ds.length-1];return pd?{date:pd,sets:state.lifts.filter(l=>l.ex===n&&l.date===pd&&isWork(l))}:null;}
@@ -926,7 +950,7 @@ $("gRestSel").value=String(state.rest);
 $("gRestSel").onchange=e=>{state.rest=+e.target.value;save();if(!state.rest)stopRest();};
 $("gDate").value=gDate;
 $("gDate").onchange=()=>{gDate=$("gDate").value||todayStr();$("gDate").value=gDate;renderGym();};
-const TLAB={w:"W",d:"D",f:"F"},TNAME={w:"warm-up",d:"drop set",f:"to failure",n:"working set"},LOADLAB={total:"kg",side:"kg / side",each:"kg / hand"};
+const TLAB={w:"W",d:"D",f:"F"},TNAME={w:"warm-up",d:"drop set",f:"to failure",n:"working set"},LOADLAB={total:"kg",side:"kg / side",each:"kg / hand",assist:"kg assist"};
 
 function renderGym(){
   const d=gDate,t=todayStr(),names=cardNames(d),dl=dayLifts(d);
@@ -944,12 +968,12 @@ function renderGym(){
     const base=same||lastMine||(pa.length?pa[Math.min(cnt[side],pa.length-1)]:{w:ex.w,r:ex.r});
     const next='<div class="sr"><button class="sn tog'+(wu?" w":"")+'" data-ci="'+ci+'">'+(c.uni?side:"")+(wu?"W":(cnt[side]+1))+'</button><span class="pv">'+(wu?"warm-up":pv(cnt[side],side))+'</span><input type="number" inputmode="decimal" step="0.5" id="w_'+ci+'" value="'+(base&&base.w!=null?kg(base.w):"")+'" placeholder="kg"><input type="number" inputmode="numeric" id="r_'+ci+'" value="'+(base&&base.r!=null?base.r:"")+'" placeholder="reps"><button class="ok" data-ci="'+ci+'">✓</button></div>';
     const ph=photoFor(n);
-    return '<div class="card ex"><div class="exh"><div><div class="exn">'+esc(n)+'</div><div class="exm">'+esc(ex.group)+(ex.prim?" · works "+esc(ex.prim.toLowerCase()):"")+(ex.sec?" · also "+esc(ex.sec.toLowerCase()):"")+'</div></div><button class="del" data-rm="'+ci+'">✕</button></div>'+
+    return '<div class="card ex"><div class="exh"><div><div class="exn">'+esc(n)+'</div><div class="exm">'+esc(ex.group)+(ex.prim?" · works "+esc(ex.prim.toLowerCase()):"")+(ex.sec?" · also "+esc(ex.sec.toLowerCase()):"")+'</div><div class="exm">Counts as 1 set for '+esc(ex.group)+(secOf(n).filter(x=>x!==ex.group).length?', half a set for '+secOf(n).filter(x=>x!==ex.group).join(" and "):'')+'</div></div><button class="del" data-rm="'+ci+'">✕</button></div>'+
       '<div class="prev">'+(ps&&ps.sets.length?"Last time, "+nice(ps.date)+": <b>"+setsText(ps.sets,c.uni)+"</b>":"First time logging this. Today sets your baseline.")+'</div>'+
       '<details class="frm"><summary>How to do it</summary>'+(ph?media(ph[0],"",ph[1]):"")+(FORM[n]?'<p>'+FORM[n]+'</p>':'')+'<a href="'+demo(n.replace(/\(.*\)/,"")+" proper form")+'" target="_blank" rel="noopener">Watch form videos ↗</a></details>'+
-      '<details class="frm opt" data-ci="'+ci+'"'+(openOpt[n]?" open":"")+'><summary>Options: weight is '+(c.load==="side"?"per side":(c.load==="each"?"per hand":"the total"))+(c.uni?", one side at a time":"")+'</summary>'+
-        '<label style="margin-top:10px">The weight I type in is</label><div class="seg">'+[["total","Total"],["side","Per side"],["each","Per hand"]].map(o=>'<button data-load="'+o[0]+'" data-ci="'+ci+'" class="'+(c.load===o[0]?"on":"")+'">'+o[1]+'</button>').join("")+'</div>'+
-        '<p>'+(c.load==="side"?"For plate-loaded machines and barbells. Type the plates on <b>one side</b>. The machine or bar itself is not counted.":(c.load==="each"?"For dumbbells. Type the weight of <b>one</b> dumbbell.":"For weight-stack machines and cables. Type the number on the stack."))+'</p>'+
+      '<details class="frm opt" data-ci="'+ci+'"'+(openOpt[n]?" open":"")+'><summary>Options: weight is '+(c.load==="side"?"per side":(c.load==="each"?"per hand":(c.load==="assist"?"the assistance":"the total")))+(c.uni?", one side at a time":"")+'</summary>'+
+        '<label style="margin-top:10px">The weight I type in is</label><div class="seg">'+[["total","Total"],["side","Per side"],["each","Per hand"],["assist","Assisted"]].map(o=>'<button data-load="'+o[0]+'" data-ci="'+ci+'" class="'+(c.load===o[0]?"on":"")+'">'+o[1]+'</button>').join("")+'</div>'+
+        '<p>'+(c.load==="assist"?"For assisted pull-up and dip machines. Type the counterweight. The machine is helping you, so <b>less assistance means more progress</b>: going from 55 to 49 kg counts as getting stronger. Your latest weigh-in is used to work out how much of your own weight you are lifting.":c.load==="side"?"For plate-loaded machines and barbells. Type the plates on <b>one side</b>. The machine or bar itself is not counted.":(c.load==="each"?"For dumbbells. Type the weight of <b>one</b> dumbbell.":"For weight-stack machines and cables. Type the number on the stack."))+'</p>'+
         '<label style="margin-top:10px">Left and right logged separately</label><div class="seg"><button data-uni="0" data-ci="'+ci+'" class="'+(c.uni?"":"on")+'">Off</button><button data-uni="1" data-ci="'+ci+'" class="'+(c.uni?"on":"")+'">On</button></div></details>'+
       (c.uni?'<div class="seg side"><button data-side="L" data-ci="'+ci+'" class="'+(side==="L"?"on":"")+'">Next set: Left</button><button data-side="R" data-ci="'+ci+'" class="'+(side==="R"?"on":"")+'">Next set: Right</button></div>':'')+
       '<div class="sr head"><span>Set</span><span>Previous</span><span>'+LOADLAB[c.load]+'</span><span>Reps</span><span></span></div>'+rows+next+
@@ -982,8 +1006,9 @@ function renderGym(){
     :'<div class="empty">Your past sessions will appear here so you can load the same exercises in one tap.</div>';
   $("gCopy").querySelectorAll("button").forEach(b=>b.onclick=()=>{[...new Set(dayLifts(b.dataset.d).map(l=>l.ex))].forEach(n=>addToDraft(d,n));save();renderGym();window.scrollTo(0,0);});
 
-  const sets=groupSets(shiftDay(t,-6),t);
-  $("gSets").innerHTML=GROUPS.filter(g=>g!=="Other"||sets[g]).map(g=>'<div class="prog"><div class="ph"><b>'+g+'</b><span>'+(sets[g]||0)+' sets</span></div><div class="bar"><i style="width:'+Math.min(100,(sets[g]||0)*10)+'%"></i></div></div>').join("");
+  const ws=weekStart(t),sets=groupSets(ws,t),lw=groupSets(shiftDay(ws,-7),shiftDay(ws,-1));
+  $("gSets").innerHTML=GROUPS.filter(g=>g!=="Other"||sets[g]||lw[g]).map(g=>{const v=sets[g]||{t:0,i:0},p=lw[g]?lw[g].t:0;
+    return '<div class="prog"><div class="ph"><b>'+g+'</b><span>'+fs(v.t)+' sets'+(v.i?' · '+fs(v.i)+' from compound lifts':'')+'</span></div><div class="bar"><i style="width:'+Math.min(100,v.t*10)+'%"></i></div><div class="lw">Last week '+fs(p)+'</div></div>';}).join("");
 
   const items=[...new Set(state.lifts.filter(isTop).map(l=>l.ex))].map(n=>{const L=exLifts(n),by={};L.forEach(l=>{by[l.date]=Math.max(by[l.date]||0,score(l));});
     const ds=Object.keys(by).sort(),ld=ds[ds.length-1],lastSets=L.filter(l=>l.date===ld),best=L.reduce((m,l)=>score(l)>score(m)?l:m,L[0]);
@@ -1306,6 +1331,9 @@ document.addEventListener("visibilitychange",()=>{if(!syncOn())return;if(documen
 
 /* ---------------- boot ---------------- */
 function render(){renderHome();renderGym();renderMob();renderData();}
+function recomputePB(n){let best=null;state.lifts.filter(l=>l.ex===n).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(tsOf(a)||0)-(tsOf(b)||0)).forEach(l=>{if(!isTop(l)){l.pb=false;return;}const sc=score(l);l.pb=best!=null&&sc>best+.01;best=best==null?sc:Math.max(best,sc);});}
+if(!state.mig13){state.exCfg=state.exCfg||{};const fix=[...new Set(state.lifts.map(l=>l.ex))].filter(n=>/assist/i.test(n));
+  fix.forEach(n=>{if(state.exCfg[n]&&state.exCfg[n].load!=="assist")state.exCfg[n].load="assist";});typeCache=null;bwCache=null;fix.forEach(recomputePB);state.mig13=true;}
 [...new Set(state.lifts.map(l=>l.ex))].forEach(fixSides);save(true);render();paintSync();if(syncOn())syncPull();
 </script>
 </body>
