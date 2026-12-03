@@ -310,7 +310,7 @@
   <!-- ============ HOME ============ -->
   <section class="tab on" id="tab-home">
     <div class="card sum"><div id="sumBody"></div><div class="pillars" id="pillars"></div></div>
-    <details class="how"><summary>How these four scores work</summary><p>They are simple 0 to 100 scores of my own design, not medical measures. <b>Strength</b>: your gym sessions over the last 4 weeks against your weekly goal. <b>Movement</b>: your average steps against your target (70%) and mobility sessions against your goal (30%). <b>Recovery</b>: your average sleep, where 5 hours scores 0 and 7 hours scores 100 (70%), and how regular your bedtime is (30%). <b>Mind</b>: your own energy and calm check-ins over the last 4 weeks.</p></details>
+    <details class="how"><summary>How these four scores work</summary><p>They are simple 0 to 100 scores of my own design, not medical measures. <b>Strength</b>: your gym sessions over the last 4 weeks against your weekly goal. <b>Movement</b>: your average steps against your target (50%), cardio guideline minutes against 150 a week (30%) and mobility sessions against your goal (20%). <b>Recovery</b>: your average sleep, where 5 hours scores 0 and 7 hours scores 100 (70%), and how regular your bedtime is (30%). <b>Mind</b>: your own energy and calm check-ins over the last 4 weeks.</p></details>
     <div class="card"><h2>Focus this week <em id="sumDate"></em></h2><div id="focus"></div></div>
     <div class="sect">Your analysis</div>
     <div id="ana"></div>
@@ -347,7 +347,16 @@
     </div>
     <div id="gCards"></div>
     <button class="save" id="gAddEx">+ Add exercise</button>
-    <div class="card"><h2>Repeat a past session</h2><div id="gCopy"></div></div>
+    <div class="card"><h2>Cardio <em>this week, Sunday to Saturday</em></h2>
+      <div id="cWeek"></div>
+      <div class="row" style="margin-top:16px"><div style="flex:1.6"><label>Activity</label><select id="cType"></select></div><div><label>Minutes</label><input type="number" inputmode="numeric" id="cMins" placeholder="30"></div></div>
+      <div style="margin-top:11px"><label>Effort</label><div class="seg" id="cEff"><button data-e="easy">Easy</button><button data-e="mod">Moderate</button><button data-e="hard">Hard</button></div><div class="tip" id="cEffTip" style="margin-top:8px"></div></div>
+      <div class="row"><div><label>Distance in km (optional)</label><input type="number" inputmode="decimal" step="0.1" id="cDist"></div><div><label>Date</label><input type="date" id="cDate"></div></div>
+      <button class="save" id="cSave">Log cardio</button>
+      <div id="cList" style="margin-top:6px"></div>
+      <details class="frm"><summary>The 4 × 4 interval session</summary><p>Warm up for 5 to 10 minutes easy. Then do 4 rounds of <b>4 minutes hard</b>, where you can only say a few words, with <b>3 minutes easy</b> between rounds. Cool down for 5 minutes. A bike, incline treadmill, rower or jogging all work. About 30 minutes in total, and it can go straight after a gym session. Log it as Intervals, Hard, with the whole time.</p></details>
+    </div>
+    <div class="card"><h2>Start a session</h2><div id="gCopy"></div></div>
     <div class="card"><h2>Sets per muscle group <em>this week, Sunday to Saturday</em></h2><div id="gSets"></div><div class="tip">Research points to roughly 10 or more hard sets per muscle group per week for growth. Each bar fills at 10. Compound lifts also count <b>half a set</b> for the muscles that assist, so a row adds half a set to your arms: the 2025 dose-response analysis found that this way of counting predicts growth best. Warm-up sets are not counted. The week starts on Sunday, your first gym day.</div></div>
     <div class="card"><h2>Exercise progress</h2><div id="gProg"></div></div>
     <div class="sheet" id="gSheet" style="display:none"><div class="wrap">
@@ -463,11 +472,12 @@ const LIB=[
  ["Machine chest press","Chest","Chest","Front shoulders, triceps"],
  ["Chest fly machine","Chest","Chest (stretch and squeeze)","Front shoulders",35,12,3],
  ["Cable fly","Chest","Chest","Front shoulders"],
- ["Push-up","Chest","Chest","Triceps, shoulders, core"],
+ ["Push-up","Chest","Chest","Triceps, shoulders, core",0,12,3],
  ["Lat pulldown","Back","Lats","Biceps, rear shoulders, mid-back",40,12,3],
  ["Seated row","Back","Mid-back (rhomboids, traps), lats","Biceps, rear shoulders",40,8,3],
  ["Chest-supported row","Back","Mid-back, lats","Biceps, rear shoulders"],
  ["Single-arm dumbbell row","Back","Lats, mid-back","Biceps, core"],
+ ["Chest-supported row machine","Back","Mid-back, lats","Biceps, rear shoulders"],
  ["Assisted pull-up","Back","Lats","Biceps, mid-back"],
  ["Assisted dip","Arms","Triceps, lower chest","Front shoulders"],
  ["Straight-arm pulldown","Back","Lats","Triceps (long head), core"],
@@ -487,6 +497,13 @@ const LIB=[
  ["Dumbbell reverse lunge","Quads & glutes","Quads, glutes","Hamstrings, hip stabilisers",12.5,12,3],
  ["Goblet squat","Quads & glutes","Quads, glutes","Core, upper back"],
  ["Smith machine squat","Quads & glutes","Quads, glutes","Hamstrings, core"],
+ ["Trap bar deadlift","Quads & glutes","Quads, glutes","Hamstrings, lower and upper back, grip"],
+ ["Pendulum squat","Quads & glutes","Quads, glutes","Adductors"],
+ ["Single-leg extension","Quads & glutes","Quads, one leg at a time",""],
+ ["Hip thrust machine","Quads & glutes","Glutes","Hamstrings"],
+ ["Bodyweight squat","Quads & glutes","Quads, glutes","Hamstrings, core",0,15,3],
+ ["Reverse lunge (bodyweight)","Quads & glutes","Quads, glutes","Hamstrings, hip stabilisers",0,10,3],
+ ["Glute bridge","Quads & glutes","Glutes","Hamstrings",0,15,3],
  ["Leg extension","Quads & glutes","Quads",""],
  ["Glute machine","Quads & glutes","Glutes","Hamstrings",30,12,3],
  ["Hip thrust","Quads & glutes","Glutes","Hamstrings"],
@@ -496,7 +513,8 @@ const LIB=[
  ["Lying leg curl","Hamstrings","Hamstrings","Calves"],
  ["Seated calf raise","Calves","Calves (soleus)","",15,15,3],
  ["Standing calf raise","Calves","Calves (gastrocnemius)",""],
- ["Plank (seconds as reps)","Core","Deep core, abs","Shoulders, glutes"],
+ ["Plank (seconds as reps)","Core","Deep core, abs","Shoulders, glutes",0,30,3],
+ ["Ab crunch machine","Core","Abs (rectus abdominis)","Obliques"],
  ["Cable crunch","Core","Abs",""],
  ["Dead bug","Core","Deep core","Hip flexors"],
  ["Pallof press","Core","Obliques, deep core",""],
@@ -598,6 +616,15 @@ const FORM={
 "Seated row":"Sit tall with a slight knee bend. Pull the handle to your lower ribs, squeeze shoulder blades together, then let the arms go long without rounding.",
 "Chest-supported row":"Chest on the pad, neck neutral. Pull elbows back past your ribs and squeeze, then lower fully.",
 "Single-arm dumbbell row":"One hand and knee on a bench, flat back. Pull the dumbbell toward your hip, elbow close to your side, without twisting.",
+"Trap bar deadlift":"Stand in the centre of the bar, feet hip-width. Push your hips back and bend your knees to grip the handles, chest up and back flat. Push the floor away and stand tall, with hips and shoulders rising together, then lower under control. It puts more of the work on your thighs and less on your lower back than a straight-bar deadlift.",
+"Pendulum squat":"Back and hips pressed into the pad, feet about shoulder-width in the middle of the platform. Lower slowly as deep as you can while keeping your heels down and knees tracking over your toes, then drive up through the whole foot. Feet higher on the platform shifts more work to the glutes. Learn the movement light before adding weight.",
+"Single-leg extension":"Knee lined up with the machine pivot, pad just above the ankle. Straighten fully, pause for a second, and lower slowly. Start with your weaker leg and match its reps on the other side.",
+"Hip thrust machine":"Upper back on the support, pad across the hips, feet flat about hip-width so your shins are vertical at the top. Tuck your chin and keep your ribs down, then drive your hips up by squeezing your glutes until your body is level. Pause for a second and lower under control. Do not arch your lower back to finish the rep.",
+"Ab crunch machine":"Back against the pad, feet secured. Breathe out and curl your ribs down toward your hips, rounding your spine, then return slowly without letting the stack drop. If you cannot do about 10 to 15 smooth reps without jerking, go lighter.",
+"Chest-supported row machine":"Chest firmly on the pad, neck neutral. Pull the handles toward your lower ribs, squeeze your shoulder blades together, and let your arms go fully long on the way back without lifting off the pad.",
+"Bodyweight squat":"Feet shoulder-width, toes slightly out. Sit down between your hips with your chest up and knees tracking over your toes, as deep as you can control, then stand by pushing the floor away.",
+"Reverse lunge (bodyweight)":"Step one foot back and lower until both knees are near 90 degrees, front heel down. Push through the front foot to return. Alternate legs or do all reps on one side first.",
+"Glute bridge":"On your back, knees bent, feet flat. Press through your heels and squeeze your glutes to lift your hips into a straight line from shoulders to knees. Pause for 2 seconds, then lower slowly.",
 "Assisted dip":"Kneel or stand on the pad, hands on the bars. Lower until your upper arms are about level with the floor, leaning slightly forward, then press back up. Less counterweight means more of your own weight.",
 "Assisted pull-up":"Start from a full hang. Pull your chest toward the bar by driving elbows down, then lower all the way under control.",
 "Straight-arm pulldown":"Arms nearly straight, slight hip hinge. Sweep the bar down to your thighs using your lats, then return slowly.",
@@ -661,7 +688,7 @@ let state=load(), hMetric="weight", segSel={hips:null,hams:null,back:null};
 function load(){
   let s=null; try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!s||!Array.isArray(s.entries)) s={entries:[]};
-  ["lifts","mob","checks","scans","customEx","mind"].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
+  ["lifts","mob","checks","scans","customEx","mind","cardio"].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
   if(Array.isArray(s.exercises)){ s.exercises.forEach(x=>{ if(x&&x.name&&!LIB.some(l=>l.name===x.name)&&!s.customEx.some(c=>c.name===x.name)) s.customEx.push({name:x.name,group:"Other"}); }); delete s.exercises; }
   if(!s.stepsTarget||s.stepsTarget===10000) s.stepsTarget=8000;
   s.lifts=splitLifts(s.lifts); s.lifts.forEach(l=>{if(l.wu&&!l.t)l.t="w";delete l.wu;}); if(s.rest==null) s.rest=90;
@@ -818,6 +845,7 @@ function analyse(){
     const tag=m1/4>=state.mobTarget-.5?"good":"watch";
     out.push({k:"Mobility",tag,html:h,one:"Mobility is at "+fmt(m1/4,1)+" sessions a week",act:tag==="good"?"Keep the routine going and repeat the check-in monthly.":"Short and often works best. Do the 9-minute Daily reset on most days."});
   }else out.push({k:"Mobility",tag:"info",one:"No mobility sessions yet",html:"No mobility sessions logged yet. Tight hips, hamstrings and a tight lower back respond best to short, frequent stretching: about 5 minutes per area per week, spread over 5 or more days.",act:"Do the 9-minute Daily reset on the Mobility tab 4 times this week."});
+  out.splice(out.findIndex(a=>a.k==="Daily movement")+1,0,cardioAnalysis());
   out.push(mindAnalysis());
   return out;
 }
@@ -883,9 +911,9 @@ function renderHome(){
 /* ---------------- GYM ---------------- */
 let gDate=todayStr(),pickGroup="All",wuNext={},sideNext={},openProg={},openOpt={},restInt=null,restLeft=0,typeCache=null;
 const IMG="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
-const PHOTO={"Flat bench press (kg per side)":"Barbell_Bench_Press_-_Medium_Grip","Smith machine chest press":"Smith_Machine_Bench_Press","Dumbbell chest press":"Dumbbell_Bench_Press","Incline dumbbell press":"Incline_Dumbbell_Press","Incline Smith press":"Smith_Machine_Incline_Bench_Press","Machine chest press":"Machine_Bench_Press","Chest fly machine":"Butterfly","Cable fly":"Cable_Crossover","Push-up":"Pushups","Lat pulldown":"Wide-Grip_Lat_Pulldown","Seated row":"Seated_Cable_Rows","Chest-supported row":"Dumbbell_Incline_Row","Single-arm dumbbell row":"One-Arm_Dumbbell_Row","Assisted pull-up":"Band_Assisted_Pull-Up","Straight-arm pulldown":"Straight-Arm_Pulldown","Back extension":"Hyperextensions_Back_Extensions","Dumbbell shoulder press":"Dumbbell_Shoulder_Press","Machine shoulder press":"Machine_Shoulder_Military_Press","Lateral raise":"Side_Lateral_Raise","Rear delt fly":"Reverse_Machine_Flyes","Face pull":"Face_Pull","Dumbbell biceps curl":"Dumbbell_Bicep_Curl","Cable curl":"Standing_Biceps_Cable_Curl","Hammer curl":"Hammer_Curls","Triceps pushdown":"Triceps_Pushdown","Overhead triceps extension":"Cable_Rope_Overhead_Triceps_Extension","Leg press":"Leg_Press","Bulgarian split squat":"Split_Squat_with_Dumbbells","Dumbbell reverse lunge":"Dumbbell_Rear_Lunge","Goblet squat":"Goblet_Squat","Smith machine squat":"Smith_Machine_Squat","Leg extension":"Leg_Extensions","Glute machine":"Glute_Kickback","Hip thrust":"Barbell_Hip_Thrust","Hip abduction machine":"Thigh_Abductor","Romanian deadlift":"Romanian_Deadlift","Seated leg curl":"Seated_Leg_Curl","Lying leg curl":"Lying_Leg_Curls","Seated calf raise":"Seated_Calf_Raise","Standing calf raise":"Standing_Calf_Raises","Plank (seconds as reps)":"Plank","Cable crunch":"Cable_Crunch","Dead bug":"Dead_Bug","Pallof press":"Pallof_Press","Hanging knee raise":"Hanging_Leg_Raise"};
+const PHOTO={"Trap bar deadlift":"Trap_Bar_Deadlift","Single-leg extension":"Single-Leg_Leg_Extension","Ab crunch machine":"Ab_Crunch_Machine","Chest-supported row machine":"Leverage_Iso_Row","Bodyweight squat":"Bodyweight_Squat","Glute bridge":"Butt_Lift_Bridge","Flat bench press (kg per side)":"Barbell_Bench_Press_-_Medium_Grip","Smith machine chest press":"Smith_Machine_Bench_Press","Dumbbell chest press":"Dumbbell_Bench_Press","Incline dumbbell press":"Incline_Dumbbell_Press","Incline Smith press":"Smith_Machine_Incline_Bench_Press","Machine chest press":"Machine_Bench_Press","Chest fly machine":"Butterfly","Cable fly":"Cable_Crossover","Push-up":"Pushups","Lat pulldown":"Wide-Grip_Lat_Pulldown","Seated row":"Seated_Cable_Rows","Chest-supported row":"Dumbbell_Incline_Row","Single-arm dumbbell row":"One-Arm_Dumbbell_Row","Assisted pull-up":"Band_Assisted_Pull-Up","Straight-arm pulldown":"Straight-Arm_Pulldown","Back extension":"Hyperextensions_Back_Extensions","Dumbbell shoulder press":"Dumbbell_Shoulder_Press","Machine shoulder press":"Machine_Shoulder_Military_Press","Lateral raise":"Side_Lateral_Raise","Rear delt fly":"Reverse_Machine_Flyes","Face pull":"Face_Pull","Dumbbell biceps curl":"Dumbbell_Bicep_Curl","Cable curl":"Standing_Biceps_Cable_Curl","Hammer curl":"Hammer_Curls","Triceps pushdown":"Triceps_Pushdown","Overhead triceps extension":"Cable_Rope_Overhead_Triceps_Extension","Leg press":"Leg_Press","Bulgarian split squat":"Split_Squat_with_Dumbbells","Dumbbell reverse lunge":"Dumbbell_Rear_Lunge","Goblet squat":"Goblet_Squat","Smith machine squat":"Smith_Machine_Squat","Leg extension":"Leg_Extensions","Glute machine":"Glute_Kickback","Hip thrust":"Barbell_Hip_Thrust","Hip abduction machine":"Thigh_Abductor","Romanian deadlift":"Romanian_Deadlift","Seated leg curl":"Seated_Leg_Curl","Lying leg curl":"Lying_Leg_Curls","Seated calf raise":"Seated_Calf_Raise","Standing calf raise":"Standing_Calf_Raises","Plank (seconds as reps)":"Plank","Cable crunch":"Cable_Crunch","Dead bug":"Dead_Bug","Pallof press":"Pallof_Press","Hanging knee raise":"Hanging_Leg_Raise"};
 const DPHOTO={catcow:"Cat_Stretch",child:"Childs_Pose",hipflex:"Kneeling_Hip_Flexor",fig4:"Ankle_On_The_Knee",slider:"90_90_Hamstring",hamlie:"Hamstring_Stretch",bridge:"Butt_Lift_Bridge",hipstand:"Standing_Hip_Flexors",wgs:"Worlds_Greatest_Stretch",deadbug:"Dead_Bug",sideplank:"Side_Bridge",kneeschest:"Hug_Knees_To_Chest"};
-const FUZZY=[[/pendulum|hack/i,"Hack_Squat","similar movement"],[/hip thrust/i,"Barbell_Hip_Thrust","similar movement"],[/single.?leg.*ext|one.?leg.*ext/i,"Single-Leg_Leg_Extension",""],[/leg ext/i,"Leg_Extensions",""],[/leg curl/i,"Seated_Leg_Curl",""],[/leg press/i,"Leg_Press",""],[/pulldown/i,"Wide-Grip_Lat_Pulldown",""],[/chest press|bench/i,"Machine_Bench_Press",""],[/shoulder press/i,"Machine_Shoulder_Military_Press",""],[/calf/i,"Standing_Calf_Raises",""],[/row/i,"Seated_Cable_Rows","similar movement"]];
+const FUZZY=[[/reverse lunge/i,"Dumbbell_Rear_Lunge","shown with dumbbells"],[/pendulum|hack/i,"Hack_Squat","similar movement"],[/hip thrust/i,"Barbell_Hip_Thrust","similar movement"],[/single.?leg.*ext|one.?leg.*ext/i,"Single-Leg_Leg_Extension",""],[/leg ext/i,"Leg_Extensions",""],[/leg curl/i,"Seated_Leg_Curl",""],[/leg press/i,"Leg_Press",""],[/pulldown/i,"Wide-Grip_Lat_Pulldown",""],[/chest press|bench/i,"Machine_Bench_Press",""],[/shoulder press/i,"Machine_Shoulder_Military_Press",""],[/calf/i,"Standing_Calf_Raises",""],[/row/i,"Seated_Cable_Rows","similar movement"]];
 function photoFor(n){if(PHOTO[n])return [PHOTO[n],""];const k=Object.keys(PHOTO).find(x=>x.toLowerCase()===n.toLowerCase());if(k)return [PHOTO[k],""];const f=FUZZY.find(x=>x[0].test(n));return f?[f[1],f[2]]:null;}
 function media(id,fb,note){if(!id)return fb||"";const er="this.parentNode.classList.add('bad')";
   return '<div class="pic'+(fb?"":" nofb")+'"><img src="'+IMG+id+'/0.jpg" loading="lazy" alt="" onerror="'+er+'"><img class="f2" src="'+IMG+id+'/1.jpg" loading="lazy" alt="" onerror="'+er+'">'+(note?'<span class="cr">'+note+'</span>':'')+(fb?'<div class="fb">'+fb+'</div>':'')+'</div>';}
@@ -918,7 +946,7 @@ function typ(l){return types()[l.id]||"n";}
 function isWork(l){return typ(l)!=="w";}
 function isTop(l){const t=typ(l);return t==="n"||t==="f";}
 function setCount(L){const by={};L.filter(isWork).forEach(l=>{const o=by[l.ex]=by[l.ex]||{L:0,R:0,N:0};o[l.side||"N"]++;});return Object.values(by).reduce((a,o)=>a+o.N+Math.max(o.L,o.R),0);}
-const SECG={"Flat bench press (kg per side)":["Shoulders","Arms"],"Smith machine chest press":["Shoulders","Arms"],"Dumbbell chest press":["Shoulders","Arms"],"Incline dumbbell press":["Shoulders","Arms"],"Incline Smith press":["Shoulders","Arms"],"Machine chest press":["Shoulders","Arms"],"Chest fly machine":["Shoulders"],"Cable fly":["Shoulders"],"Push-up":["Shoulders","Arms"],
+const SECG={"Chest-supported row machine":["Arms","Shoulders"],"Trap bar deadlift":["Hamstrings","Back"],"Hip thrust machine":["Hamstrings"],"Glute bridge":["Hamstrings"],"Flat bench press (kg per side)":["Shoulders","Arms"],"Smith machine chest press":["Shoulders","Arms"],"Dumbbell chest press":["Shoulders","Arms"],"Incline dumbbell press":["Shoulders","Arms"],"Incline Smith press":["Shoulders","Arms"],"Machine chest press":["Shoulders","Arms"],"Chest fly machine":["Shoulders"],"Cable fly":["Shoulders"],"Push-up":["Shoulders","Arms"],
  "Lat pulldown":["Arms"],"Seated row":["Arms","Shoulders"],"Chest-supported row":["Arms","Shoulders"],"Single-arm dumbbell row":["Arms","Shoulders"],"Assisted pull-up":["Arms"],"Back extension":["Quads & glutes","Hamstrings"],
  "Dumbbell shoulder press":["Arms"],"Machine shoulder press":["Arms"],"Rear delt fly":["Back"],"Face pull":["Back"],"Assisted dip":["Chest","Shoulders"],
  "Glute machine":["Hamstrings"],"Hip thrust":["Hamstrings"],"Romanian deadlift":["Quads & glutes","Back"]};
@@ -953,6 +981,7 @@ $("gDate").onchange=()=>{gDate=$("gDate").value||todayStr();$("gDate").value=gDa
 const TLAB={w:"W",d:"D",f:"F"},TNAME={w:"warm-up",d:"drop set",f:"to failure",n:"working set"},LOADLAB={total:"kg",side:"kg / side",each:"kg / hand",assist:"kg assist"};
 
 function renderGym(){
+  renderCardio();
   const d=gDate,t=todayStr(),names=cardNames(d),dl=dayLifts(d);
   $("gSum").innerHTML=names.length?(d===t?"Today":nice(d))+": <b>"+names.length+"</b> exercise"+(names.length>1?"s":"")+" · <b>"+setCount(dl)+"</b> working sets"+(dl.some(l=>typ(l)==="w")?" · "+dl.filter(l=>typ(l)==="w").length+" warm-up":""):"";
   $("gCards").innerHTML=names.length?names.map((n,ci)=>{
@@ -1002,9 +1031,10 @@ function renderGym(){
   G.querySelectorAll("details.opt").forEach(el=>el.ontoggle=()=>{openOpt[names[+el.dataset.ci]]=el.open;});
 
   const dates=[...new Set(state.lifts.map(l=>l.date))].filter(x=>x!==d).sort().reverse().slice(0,5);
-  $("gCopy").innerHTML=dates.length?dates.map(x=>{const L=dayLifts(x),ns=[...new Set(L.map(l=>l.ex))];return '<div class="rt"><div class="n">'+nice(x)+'<small>'+ns.map(esc).join(", ")+' · '+setCount(L)+' working sets</small></div><button data-d="'+x+'">Use</button></div>';}).join("")
-    :'<div class="empty">Your past sessions will appear here so you can load the same exercises in one tap.</div>';
-  $("gCopy").querySelectorAll("button").forEach(b=>b.onclick=()=>{[...new Set(dayLifts(b.dataset.d).map(l=>l.ex))].forEach(n=>addToDraft(d,n));save();renderGym();window.scrollTo(0,0);});
+  $("gCopy").innerHTML=HOME_TPL+(dates.length?dates.map(x=>{const L=dayLifts(x),ns=[...new Set(L.map(l=>l.ex))];return '<div class="rt"><div class="n">'+nice(x)+'<small>'+ns.map(esc).join(", ")+' · '+setCount(L)+' working sets</small></div><button data-d="'+x+'">Use</button></div>';}).join("")
+    :'<div class="empty">Your past sessions will appear here so you can load the same exercises in one tap.</div>');
+  $("gCopy").querySelectorAll("button[data-tpl]").forEach(b=>b.onclick=()=>{HOME_EX.forEach(n=>addToDraft(d,n));save();renderGym();window.scrollTo(0,0);});
+  $("gCopy").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{[...new Set(dayLifts(b.dataset.d).map(l=>l.ex))].forEach(n=>addToDraft(d,n));save();renderGym();window.scrollTo(0,0);});
 
   const ws=weekStart(t),sets=groupSets(ws,t),lw=groupSets(shiftDay(ws,-7),shiftDay(ws,-1));
   $("gSets").innerHTML=GROUPS.filter(g=>g!=="Other"||sets[g]||lw[g]).map(g=>{const v=sets[g]||{t:0,i:0},p=lw[g]?lw[g].t:0;
@@ -1130,7 +1160,8 @@ function mergeData(data){
   (data.customEx||[]).forEach(c=>{if(c&&c.name&&!allEx().some(x=>x.name.toLowerCase()===c.name.toLowerCase()))state.customEx.push(c);});
   state.lifts=splitLifts(state.lifts);state.lifts.forEach(l=>{if(l.wu&&!l.t)l.t="w";delete l.wu;});
   if(data.exCfg)Object.keys(data.exCfg).forEach(k=>{if(!state.exCfg[k])state.exCfg[k]=data.exCfg[k];});
-  [...new Set(state.lifts.map(l=>l.ex))].forEach(fixSides);
+  (data.cardio||[]).forEach(c=>{if(c&&c.date&&!state.cardio.some(x=>String(x.id)===String(c.id)))state.cardio.push(c);});state.cardio.sort((a,b)=>a.date<b.date?-1:1);
+  runRenames();[...new Set(state.lifts.map(l=>l.ex))].forEach(fixSides);
   state.scans.sort((a,b)=>a.date<b.date?-1:1);state.checks.sort((a,b)=>a.date<b.date?-1:1);return n;
 }
 $("importFile").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();
@@ -1217,7 +1248,9 @@ function pillarScores(){
   const g=sessions(state.lifts,shiftDay(t,-27),t)/4;o.Strength=state.lifts.length?Math.round(clamp01(g/state.gymTarget)*100):null;
   const sE=state.entries.filter(e=>e.steps!=null).slice(-30),st=sE.length>=7?clamp01(mean(sE.map(e=>e.steps))/state.stepsTarget):null;
   const mb=clamp01(sessions(state.mob,shiftDay(t,-27),t)/4/state.mobTarget);
-  o.Movement=st==null?(state.mob.length?Math.round(mb*100):null):Math.round((st*.7+mb*.3)*100);
+  const cdays=state.cardio.length?Math.min(28,Math.max(7,dayIndex(t,state.cardio[0].date)+1)):0,cq=state.cardio.length?clamp01(cardioEq(cardioIn(shiftDay(t,-(cdays-1)),t)).eq/(cdays/7)/150):null,comp=[];
+  if(st!=null)comp.push([st,.5]);if(cq!=null)comp.push([cq,.3]);if(st!=null||cq!=null||state.mob.length)comp.push([mb,.2]);
+  o.Movement=comp.length?Math.round(comp.reduce((a,c)=>a+c[0]*c[1],0)/comp.reduce((a,c)=>a+c[1],0)*100):null;
   const zz=state.entries.filter(e=>e.sleep!=null).slice(-30);
   if(zz.length>=5){const dur=clamp01((mean(zz.map(e=>e.sleep))-5)/2),beds=zz.filter(e=>e.bed).map(e=>bedMin(e.bed));let reg=.5;
     if(beds.length>=5){const m=mean(beds),sd=Math.sqrt(mean(beds.map(b=>(b-m)*(b-m))));reg=clamp01(1-(sd-30)/90);}
@@ -1268,6 +1301,10 @@ const LEARN_NEW={
   ["Wall sits are surprisingly good for blood pressure","An analysis of 270 trials found all exercise lowers resting blood pressure, with isometric holds such as wall sits ranking highest for systolic pressure and running highest for diastolic.","A few wall sits at the end of a session are a cheap addition if blood pressure is ever a concern. Ask your doctor first if it is already high.","Edwards et al., Br J Sports Med 2023","https://doi.org/10.1136/bjsports-2022-106503"],
   ["An active day cancels out a sitting day","In data from about 1 million adults, 60 to 75 minutes of moderate activity a day removed the extra risk of death linked with sitting more than 8 hours.","Your bike commute, steps and training together likely get you most of the way there on gym days. Rest days are where sitting adds up.","Ekelund et al., The Lancet 2016","https://www.cam.ac.uk/research/news/an-hour-of-moderate-exercise-a-day-enough-to-counter-health-risks-from-prolonged-sitting"]]
 };
+LEARN_NEW["Heart and longevity"].unshift(
+ ["Intervals build heart fitness fastest","In an 8-week trial, 4 rounds of 4 minutes hard with 3 minutes easy between raised aerobic fitness (VO2max) more than steadier training of the same total work, and increased how much blood the heart pumps with each beat. It was one trial in young, healthy men.","One 4 × 4 session a week is the most efficient cardio you can add. The Cardio card on the Gym tab has it written out.","Helgerud et al., Med Sci Sports Exerc 2007","https://pubmed.ncbi.nlm.nih.gov/17414804/"],
+ ["How much cardio is the target?","The World Health Organization recommends 150 to 300 minutes a week of moderate activity, or 75 to 150 minutes of vigorous activity, or a mix, plus strength training on 2 or more days. Doing more than this helps offset long periods of sitting.","Kin counts your moderate minutes once and hard minutes twice toward 150 a week, the same way.","Bull et al., WHO guidelines, Br J Sports Med 2020","https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/"]);
+LEARN_NEW["Weight training"]=[["Cardio will not cost you muscle","A 2022 review of trials found that adding cardio to strength training did not reduce gains in muscle size or maximal strength, whether the cardio was running or cycling. Only explosive power was slightly blunted, mostly when both were done in the same session.","Adding cardio is safe for your strength goals. Doing it after lifting or on separate days works well.","Schumann et al., Sports Medicine 2022","https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/"]];
 const LEARN_MOVE={"How much protein builds muscle?":"Fat loss and food","Protein matters most when losing fat":"Fat loss and food","How many steps are enough?":"Heart and longevity","Exercise and mood":"Energy, stress and mood","Lifting and living longer":"Heart and longevity"};
 const LEARN_ALL=(()=>{const cats=["Energy, stress and mood","New-parent life","Fat loss and food","Heart and longevity","Weight training","Sleep","Mobility and back"],m={};cats.forEach(c=>{m[c]=(LEARN_NEW[c]||[]).slice();});
   LEARN.forEach(c=>c[1].forEach(s=>{const to=LEARN_MOVE[s[0]]||(m[c[0]]?c[0]:"Weight training");m[to].push(s);}));return cats.map(c=>[c,m[c]]);})();
@@ -1284,6 +1321,41 @@ renderLearn();
 function ringSvg(v){const r=22,C=2*Math.PI*r;return '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="'+r+'" fill="none" stroke-width="5.5" stroke="rgba(255,255,255,.24)"/>'+(v!=null?'<circle cx="28" cy="28" r="'+r+'" fill="none" stroke-width="5.5" stroke-linecap="round" stroke="#fff" stroke-dasharray="'+(C*v/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 28 28)"/>':'')+'<text x="28" y="33.5" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">'+(v!=null?v:"–")+'</text></svg>';}
 function renderPillars(){const p=pillarScores();$("pillars").innerHTML=Object.keys(p).map(k=>'<div class="pl">'+ringSvg(p[k])+'<span>'+k+'</span></div>').join("");
   $("topDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});}
+
+/* ---------------- CARDIO ---------------- */
+const HOME_EX=["Push-up","Bodyweight squat","Reverse lunge (bodyweight)","Glute bridge","Plank (seconds as reps)"];
+const HOME_TPL='<div class="rt"><div class="n">Home session · about 15 minutes<small>For busy weeks, no gym needed. Push-ups, bodyweight squats, reverse lunges, glute bridges and a plank. Do 2 to 3 rounds, moving between exercises with little rest.</small></div><button data-tpl="home">Use</button></div>';
+const CTYPES=["Walk","Jog or run","Cycling","Incline treadmill walk","Intervals (4 × 4)","Rowing machine","Elliptical","Swimming","Stair climber","Sport or other"];
+const CDEF={"Walk":"easy","Intervals (4 × 4)":"hard"};
+const CTIP={easy:"Easy: you could hold a full conversation.",mod:"Moderate: you can talk, but not sing.",hard:"Hard: only a few words at a time."};
+const CNAME={easy:"Easy",mod:"Moderate",hard:"Hard"};
+let cEffSel="mod";
+/* guideline minutes: moderate counts once, hard counts twice (WHO), easy is tracked separately */
+function cardioEq(L){const o={eq:0,easy:0,hard:0,n:L.length};L.forEach(c=>{if(c.eff==="hard"){o.eq+=2*c.mins;o.hard++;}else if(c.eff==="mod")o.eq+=c.mins;else o.easy+=c.mins;});return o;}
+function cardioIn(a,b){return state.cardio.filter(c=>c.date>=a&&c.date<=b);}
+function paintEff(){$("cEff").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.e===cEffSel));$("cEffTip").textContent=CTIP[cEffSel];}
+$("cType").innerHTML=CTYPES.map(t=>'<option>'+t+'</option>').join("");
+$("cType").onchange=()=>{cEffSel=CDEF[$("cType").value]||"mod";paintEff();};
+$("cEff").querySelectorAll("button").forEach(b=>b.onclick=()=>{cEffSel=b.dataset.e;paintEff();});
+$("cDate").value=todayStr();
+$("cSave").onclick=()=>{const m=numIn("cMins");if(m==null||m<=0||m>600){alert("Enter how many minutes.");return;}
+  const c={id:uid(),date:$("cDate").value||todayStr(),type:$("cType").value,mins:Math.round(m),eff:cEffSel};const dk=numIn("cDist");if(dk!=null&&dk>0)c.dist=dk;
+  state.cardio.push(c);state.cardio.sort((a,b)=>a.date<b.date?-1:1);$("cMins").value="";$("cDist").value="";save();renderCardio();renderHome();flash($("cSave"),"Logged");};
+function renderCardio(){const t=todayStr(),ws=weekStart(t),w=cardioEq(cardioIn(ws,t)),l=cardioEq(cardioIn(shiftDay(ws,-7),shiftDay(ws,-1)));
+  $("cWeek").innerHTML='<div class="prog"><div class="ph"><b>Guideline minutes</b><span>'+w.eq+' of 150</span></div><div class="bar"><i style="width:'+Math.min(100,w.eq/150*100).toFixed(0)+'%"></i></div><div class="lw">'+
+    (w.hard?'✓ '+w.hard+' hard session'+(w.hard>1?'s':'')+' this week':'No hard session yet this week')+(w.easy?' · '+w.easy+' easy minutes on top':'')+' · last week '+l.eq+'</div></div>'+
+    '<div class="tip">Moderate minutes count once and hard minutes count twice, the way the WHO guideline of 150 to 300 minutes a week counts them. Easy walks are shown but not counted.</div>';
+  const L=[...cardioIn(shiftDay(ws,-7),t)].reverse();
+  $("cList").innerHTML=L.length?L.map(c=>'<div class="li"><div class="n">'+esc(c.type)+'<small>'+nice(c.date)+' · '+CNAME[c.eff]+(c.dist?' · '+fmt(c.dist,1)+' km':'')+'</small></div><div class="w">'+c.mins+' min</div><button class="del" data-c="'+c.id+'">✕</button></div>').join(""):'';
+  $("cList").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{state.cardio=state.cardio.filter(c=>String(c.id)!==b.dataset.c);save();renderCardio();renderHome();});}
+function cardioAnalysis(){const t=todayStr(),zE=state.entries.filter(e=>e.azm!=null).slice(-28),z=zE.length>=7?Math.round(mean(zE.map(e=>e.azm))*7):null;
+  if(!state.cardio.length)return {k:"Cardio fitness",tag:"info",one:"No cardio sessions logged yet",
+    html:(z!=null?"Your watch logged about <b>"+fmt(z)+" minutes a week</b> with your heart rate raised, mostly everyday movement like walking and your bike commute. ":"")+"That is a good base. What improves heart fitness most is effort that is properly hard: in an 8-week trial, 4 × 4 minute intervals raised aerobic fitness more than steadier training of the same total work. Fitness is one of the strongest predictors of a long, healthy life.",
+    act:"Do one 4 × 4 interval session this week and log it in the Cardio card on the Gym tab."};
+  const first=state.cardio[0].date,days=Math.min(28,Math.max(7,dayIndex(t,first)+1)),wk=days/7,C=cardioIn(shiftDay(t,-(days-1)),t),q=cardioEq(C),per=q.eq/wk,hpw=q.hard/wk;
+  let h="Over the last "+(wk>=3.5?"4 weeks":Math.round(days)+" days")+" you averaged <b>"+fmt(per)+" guideline minutes a week</b> of cardio (moderate once, hard twice), against a guideline of 150 to 300."+(q.easy?" Easy walking added another "+fmt(q.easy/wk)+" minutes a week.":"")+" You did <b>"+q.hard+" hard session"+(q.hard===1?"":"s")+"</b>"+(q.hard?", the kind that builds heart fitness fastest.":". One a week is the single most effective addition for heart fitness.");
+  const tag=per>=150&&hpw>=.9?"good":(per>=75||hpw>=.9?"watch":"work");
+  return {k:"Cardio fitness",tag,html:h,one:"Cardio averages "+fmt(per)+" guideline minutes a week",act:hpw<.9?"Add one 4 × 4 interval session a week, for example straight after your Thursday gym session.":(per<150?"Add one more 30-minute moderate session, or brisk walks after dinner.":"Nothing to change. Keep one hard session in every week.")};}
 
 /* ---------------- CLOUD SYNC ---------------- */
 const SYNC_KEY="maintCoach.sync",SYNC_URL_DEFAULT="https://fitness-hub-sync.ali-ajeel-rasheed.workers.dev/";
@@ -1331,10 +1403,19 @@ document.addEventListener("visibilitychange",()=>{if(!syncOn())return;if(documen
 
 /* ---------------- boot ---------------- */
 function render(){renderHome();renderGym();renderMob();renderData();}
+const RENAME={"Pendulum squat machine":"Pendulum squat","Hip Thrust Machine":"Hip thrust machine","Single Leg Extension":"Single-leg extension","Weighted ab crunch machine":"Ab crunch machine","Chest supported Row Machines":"Chest-supported row machine"};
+function runRenames(){let ch=false;state.exCfg=state.exCfg||{};
+  Object.keys(RENAME).forEach(o=>{const n=RENAME[o];
+    state.lifts.forEach(l=>{if(l.ex===o){l.ex=n;ch=true;}});
+    if(state.exCfg[o]){if(!state.exCfg[n])state.exCfg[n]=state.exCfg[o];delete state.exCfg[o];ch=true;}
+    Object.keys(state.draft||{}).forEach(d=>{state.draft[d]=[...new Set(state.draft[d].map(x=>x===o?n:x))];});});
+  const lib=new Set(LIB.map(x=>x.name.toLowerCase())),before=state.customEx.length;
+  state.customEx=state.customEx.filter(c=>c&&c.name&&!RENAME[c.name]&&!lib.has(c.name.toLowerCase()));
+  if(state.customEx.length!==before)ch=true;if(ch){typeCache=null;}return ch;}
 function recomputePB(n){let best=null;state.lifts.filter(l=>l.ex===n).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(tsOf(a)||0)-(tsOf(b)||0)).forEach(l=>{if(!isTop(l)){l.pb=false;return;}const sc=score(l);l.pb=best!=null&&sc>best+.01;best=best==null?sc:Math.max(best,sc);});}
 if(!state.mig13){state.exCfg=state.exCfg||{};const fix=[...new Set(state.lifts.map(l=>l.ex))].filter(n=>/assist/i.test(n));
   fix.forEach(n=>{if(state.exCfg[n]&&state.exCfg[n].load!=="assist")state.exCfg[n].load="assist";});typeCache=null;bwCache=null;fix.forEach(recomputePB);state.mig13=true;}
-[...new Set(state.lifts.map(l=>l.ex))].forEach(fixSides);save(true);render();paintSync();if(syncOn())syncPull();
+runRenames();[...new Set(state.lifts.map(l=>l.ex))].forEach(fixSides);save(true);render();paintSync();paintEff();if(syncOn())syncPull();
 </script>
 </body>
 </html>
