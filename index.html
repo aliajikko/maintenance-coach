@@ -298,6 +298,14 @@
   [data-theme=dark] .pb,[data-theme=dark] .rest,[data-theme=dark] .rest button{color:#150f2a}
   .fg span{border-radius:999px}
   .prog .lw{font-size:11px;color:var(--muted2);margin-top:4px}
+  .rest{position:fixed;left:0;right:0;top:auto;margin:0 auto;width:calc(100% - 28px);max-width:512px;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:25;border-radius:22px;
+    box-shadow:0 14px 32px -12px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  body.resting{padding-bottom:calc(env(safe-area-inset-bottom) + 180px)}
+  .ssl{display:flex;justify-content:center;margin:8px 0 -4px}
+  .ssl button{font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px dashed var(--line2)}
+  .ssl.on{margin:6px 0 -6px}.ssl.on button{background:var(--a1);color:var(--on);border:1px solid transparent}
+  .card.ex.ssg{border-left:4px solid var(--a1)}
+  .ssb{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--a1);background:var(--tA);padding:3px 9px;border-radius:999px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -338,7 +346,6 @@
 
   <!-- ============ GYM ============ -->
   <section class="tab" id="tab-gym">
-    <div class="rest" id="gRest" style="display:none"><span>Rest</span><b id="gTimer">1:30</b><button id="gRestAdd">+15s</button><button id="gRestSkip">Skip</button></div>
     <div class="card">
       <h2>Workout</h2>
       <div class="row first"><div><label>Date</label><input type="date" id="gDate"></div>
@@ -451,6 +458,7 @@
   </section>
 </div>
 
+<div class="rest" id="gRest" style="display:none"><span>Rest</span><b id="gTimer">1:30</b><button id="gRestAdd">+15s</button><button id="gRestSkip">Skip</button></div>
 <nav><div class="in">
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>Progress</button>
   <button data-tab="gym"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Gym</button>
@@ -970,8 +978,8 @@ function cardNames(d){const a=[];dayLifts(d).forEach(l=>{if(!a.includes(l.ex))a.
 function addToDraft(d,n){state.draft=state.draft||{};const a=state.draft[d]=state.draft[d]||[];if(!a.includes(n))a.push(n);}
 function setsText(S,uni){const f=a=>a.map(s=>kg(s.w)+" × "+s.r).join(", ");if(!uni)return f(S);const L=S.filter(s=>s.side==="L"),R=S.filter(s=>s.side==="R");return "Left "+(f(L)||"-")+" · Right "+(f(R)||"-");}
 function paintRest(){$("gTimer").textContent=Math.floor(restLeft/60)+":"+String(restLeft%60).padStart(2,"0");}
-function stopRest(){clearInterval(restInt);$("gRest").style.display="none";}
-function startRest(){clearInterval(restInt);restLeft=state.rest;$("gRest").style.display="flex";paintRest();restInt=setInterval(()=>{restLeft--;paintRest();if(restLeft<=0){stopRest();beep();}},1000);}
+function stopRest(){document.body.classList.remove("resting");clearInterval(restInt);$("gRest").style.display="none";}
+function startRest(){document.body.classList.add("resting");clearInterval(restInt);restLeft=state.rest;$("gRest").style.display="flex";paintRest();restInt=setInterval(()=>{restLeft--;paintRest();if(restLeft<=0){stopRest();beep();}},1000);}
 $("gRestSkip").onclick=stopRest;
 $("gRestAdd").onclick=()=>{restLeft+=15;paintRest();};
 $("gRestSel").value=String(state.rest);
@@ -980,6 +988,10 @@ $("gDate").value=gDate;
 $("gDate").onchange=()=>{gDate=$("gDate").value||todayStr();$("gDate").value=gDate;renderGym();};
 const TLAB={w:"W",d:"D",f:"F"},TNAME={w:"warm-up",d:"drop set",f:"to failure",n:"working set"},LOADLAB={total:"kg",side:"kg / side",each:"kg / hand",assist:"kg assist"};
 
+/* supersets: state.ss[date] lists exercises that are paired with the card right after them */
+function ssOf(d){return (state.ss&&state.ss[d])||[];}
+function ssToggle(d,n){state.ss=state.ss||{};const a=state.ss[d]=state.ss[d]||[];const i=a.indexOf(n);if(i>=0)a.splice(i,1);else a.push(n);}
+function ssNextName(d,names,n){const i=names.indexOf(n);return (i>=0&&i<names.length-1&&ssOf(d).includes(n))?names[i+1]:null;}
 function renderGym(){
   renderCardio();
   const d=gDate,t=todayStr(),names=cardNames(d),dl=dayLifts(d);
@@ -1006,9 +1018,14 @@ function renderGym(){
         '<label style="margin-top:10px">Left and right logged separately</label><div class="seg"><button data-uni="0" data-ci="'+ci+'" class="'+(c.uni?"":"on")+'">Off</button><button data-uni="1" data-ci="'+ci+'" class="'+(c.uni?"on":"")+'">On</button></div></details>'+
       (c.uni?'<div class="seg side"><button data-side="L" data-ci="'+ci+'" class="'+(side==="L"?"on":"")+'">Next set: Left</button><button data-side="R" data-ci="'+ci+'" class="'+(side==="R"?"on":"")+'">Next set: Right</button></div>':'')+
       '<div class="sr head"><span>Set</span><span>Previous</span><span>'+LOADLAB[c.load]+'</span><span>Reps</span><span></span></div>'+rows+next+
-      (ci===0?'<div class="tip" style="margin-top:8px">Tap ✓ to log each set. <b>W</b> warm-up, <b>D</b> drop set and <b>F</b> failure are detected automatically (dashed outline). Tap any set label to change it.</div>':'')+'</div>';
+      (ci===0?'<div class="tip" style="margin-top:8px">Tap ✓ to log each set. <b>W</b> warm-up, <b>D</b> drop set and <b>F</b> failure are detected automatically (dashed outline). Tap any set label to change it. To pair two exercises, tap <b>+ Superset with next</b> between them: after each set you jump straight to the other one, and the rest timer starts after the last.</div>':'')+'</div>';
   }).join(""):'<div class="card"><div class="empty">No exercises for this date yet.<br>Tap <b>Add exercise</b>, or repeat a past session below.</div></div>';
   const G=$("gCards");
+  {const ss=ssOf(d),cards=[...G.querySelectorAll(".card.ex")];let letter=0;
+   cards.forEach((el,ci)=>{const linkNext=ci<names.length-1&&ss.includes(names[ci]),fromPrev=ci>0&&ss.includes(names[ci-1]);
+     if(linkNext||fromPrev){el.classList.add("ssg");if(!fromPrev)el.insertAdjacentHTML("afterbegin",'<div class="ssb">Superset '+String.fromCharCode(65+letter++)+'</div>');}
+     if(ci<names.length-1){const p=document.createElement("div");p.className="ssl"+(linkNext?" on":"");p.innerHTML='<button data-ss="'+ci+'">'+(linkNext?'Superset · tap to unpair':'+ Superset with next')+'</button>';el.after(p);}});
+   G.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{ssToggle(d,names[+b.dataset.ss]);save();renderGym();});}
   G.querySelectorAll(".ok").forEach(b=>b.onclick=()=>{
     const ci=+b.dataset.ci,n=names[ci],c=cfg(n),w=numIn("w_"+ci),r=numIn("r_"+ci);
     if(w==null||r==null||r<=0){alert("Enter weight and reps. Use 0 kg for bodyweight.");return;}
@@ -1016,14 +1033,14 @@ function renderGym(){
     const prev=exLifts(n),best=prev.length?Math.max(...prev.map(score)):null,l={id:uid(),ts:Date.now(),date:d,ex:n,w,r:Math.round(r),s:1};
     if(side)l.side=side;if(wuNext[n])l.t="w";
     state.lifts.push(l);typeCache=null;l.pb=isTop(l)&&best!=null&&score(l)>best+.01;
-    wuNext[n]=false;if(side)sideNext[n]=side==="L"?"R":"L";addToDraft(d,n);save();renderGym();if(state.rest)startRest();});
+    wuNext[n]=false;if(side)sideNext[n]=side==="L"?"R":"L";addToDraft(d,n);save();renderGym();const nx=ssNextName(d,names,n);if(nx&&!(c.uni&&side==="L")){const el=[...$("gCards").querySelectorAll(".card.ex")][names.indexOf(nx)];if(el)el.scrollIntoView({behavior:"smooth",block:"center"});}else if(state.rest)startRest();});
   G.querySelectorAll(".tog").forEach(b=>b.onclick=()=>{const n=names[+b.dataset.ci];wuNext[n]=!wuNext[n];renderGym();});
   G.querySelectorAll("[data-ty]").forEach(b=>b.onclick=()=>{const l=state.lifts.find(x=>String(x.id)===b.dataset.ty);if(!l)return;
     const order=[undefined,"w","n","d","f"],i=order.indexOf(l.t);const nx=order[(i+1)%order.length];if(nx)l.t=nx;else delete l.t;save();renderGym();});
   G.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{state.lifts=state.lifts.filter(l=>String(l.id)!==b.dataset.l);save();renderGym();});
   G.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const n=names[+b.dataset.rm],has=dl.some(l=>l.ex===n);
     if(has&&!confirm("Remove "+n+" and its sets from this session?"))return;
-    state.lifts=state.lifts.filter(l=>!(l.date===d&&l.ex===n));if(state.draft&&state.draft[d])state.draft[d]=state.draft[d].filter(x=>x!==n);save();renderGym();});
+    state.lifts=state.lifts.filter(l=>!(l.date===d&&l.ex===n));if(state.draft&&state.draft[d])state.draft[d]=state.draft[d].filter(x=>x!==n);if(state.ss&&state.ss[d])state.ss[d]=state.ss[d].filter(x=>x!==n);save();renderGym();});
   G.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const n=names[+b.dataset.ci];setCfg(n,"load",b.dataset.load);openOpt[n]=true;save();renderGym();});
   G.querySelectorAll("[data-uni]").forEach(b=>b.onclick=()=>{const n=names[+b.dataset.ci];setCfg(n,"uni",b.dataset.uni==="1");openOpt[n]=true;
     if(b.dataset.uni==="1")fixSides(n);else state.lifts.forEach(l=>{if(l.ex===n)delete l.side;});save();renderGym();});
@@ -1034,7 +1051,7 @@ function renderGym(){
   $("gCopy").innerHTML=HOME_TPL+(dates.length?dates.map(x=>{const L=dayLifts(x),ns=[...new Set(L.map(l=>l.ex))];return '<div class="rt"><div class="n">'+nice(x)+'<small>'+ns.map(esc).join(", ")+' · '+setCount(L)+' working sets</small></div><button data-d="'+x+'">Use</button></div>';}).join("")
     :'<div class="empty">Your past sessions will appear here so you can load the same exercises in one tap.</div>');
   $("gCopy").querySelectorAll("button[data-tpl]").forEach(b=>b.onclick=()=>{HOME_EX.forEach(n=>addToDraft(d,n));save();renderGym();window.scrollTo(0,0);});
-  $("gCopy").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{[...new Set(dayLifts(b.dataset.d).map(l=>l.ex))].forEach(n=>addToDraft(d,n));save();renderGym();window.scrollTo(0,0);});
+  $("gCopy").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{[...new Set(dayLifts(b.dataset.d).map(l=>l.ex))].forEach(n=>addToDraft(d,n));state.ss=state.ss||{};ssOf(b.dataset.d).forEach(n=>{const a=state.ss[d]=state.ss[d]||[];if(!a.includes(n))a.push(n);});save();renderGym();window.scrollTo(0,0);});
 
   const ws=weekStart(t),sets=groupSets(ws,t),lw=groupSets(shiftDay(ws,-7),shiftDay(ws,-1));
   $("gSets").innerHTML=GROUPS.filter(g=>g!=="Other"||sets[g]||lw[g]).map(g=>{const v=sets[g]||{t:0,i:0},p=lw[g]?lw[g].t:0;
