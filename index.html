@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#F4F6FB">
 <link rel="apple-touch-icon" href="data:image/png;base64,__ICON__">
 <link rel="icon" href="data:image/png;base64,__ICON__">
-<!-- v16 --><title>Kin</title>
+<!-- v17 --><title>Kin</title>
 <style>
   :root{--bg:#F5F2EC;--card:#FFFFFF;--soft:#F1EDE5;--line:#E6E0D5;--line2:#D2CABB;--ink:#12222F;--muted:#586672;--muted2:#8A939B;
     --a1:#0F6B6B;--a2:#168A83;--acc:#A8742F;--good:#1C7A58;--bad:#B4443C;--warn:#9A6A14;--on:#FFFFFF;
@@ -481,6 +481,7 @@ const LIB=[
  ["Machine chest press","Chest","Chest","Front shoulders, triceps"],
  ["Chest fly machine","Chest","Chest (stretch and squeeze)","Front shoulders",35,12,3],
  ["Cable fly","Chest","Chest","Front shoulders"],
+ ["Kettlebell full-body circuit","Other","Whole body: back, legs, chest, arms, shoulders","Grip, core, heart and lungs",16,5],
  ["Push-up","Chest","Chest","Triceps, shoulders, core",0,12,3],
  ["Lat pulldown","Back","Lats","Biceps, rear shoulders, mid-back",40,12,3],
  ["Seated row","Back","Mid-back (rhomboids, traps), lats","Biceps, rear shoulders",40,8,3],
@@ -612,6 +613,7 @@ const EVID=[
   [["Hayden 2021","https://doi.org/10.1002/14651858.CD009790.pub2"],["WalkBack 2024","https://www.news-medical.net/news/20240620/Walking-reduces-recurrence-of-low-back-pain-study-finds.aspx"],["Ghorbanpour 2018","https://pubmed.ncbi.nlm.nih.gov/29706690/"]]]
 ];
 const FORM={
+"Kettlebell full-body circuit":"<b>One round</b>, all with one kettlebell: 5 rows, 5 cleans, 5 swings, 5 goblet squats, 5 biceps curls, 5 triceps extensions, 5 pullovers, 10 alternating halos, 10 push-ups. Rest 2 to 3 minutes, then repeat for 5 rounds. <b>Log one ✓ per round</b>: kg is the kettlebell, reps is the reps per move (5). Swings and cleans: hinge at the hips with a flat back and snap the hips forward, the arms only guide the bell. Goblet squat: bell at the chest, elbows inside the knees. Rows: hinge, flat back, pull the bell to the hip. Once 5 rounds of 5 feel easy, go to 6 reps per move before buying a heavier bell.",
 "Flat bench press (kg per side)":"Feet flat, shoulder blades squeezed back and down. Lower the bar to mid-chest with elbows about 45 degrees from your sides, then press up and slightly back.",
 "Smith machine chest press":"Set the bench so the bar meets mid-chest. Shoulder blades pinned back, lower under control until upper arms pass parallel, press without locking hard.",
 "Dumbbell chest press":"Start with dumbbells over your chest, palms forward. Lower until elbows dip just below the bench, elbows about 45 degrees out, then press up and slightly together.",
@@ -973,9 +975,11 @@ function secOf(n){if(SECG[n])return SECG[n];if(LIB.some(x=>x.name===n))return []
   if(/press|push/.test(t)&&g==="Chest")return ["Shoulders","Arms"];
   if(/press/.test(t)&&g==="Shoulders")return ["Arms"];
   return [];}
+/* circuits: each round is a light set for many groups, so it counts as half a set for each */
+const CIRC={"Kettlebell full-body circuit":["Back","Quads & glutes","Hamstrings","Chest","Arms","Shoulders"]};
 function groupSets(from,to){const byEx={},o={};state.lifts.filter(l=>l.date>=from&&l.date<=to).forEach(l=>{(byEx[l.ex]=byEx[l.ex]||[]).push(l);});
   const add=(g,k,v)=>{o[g]=o[g]||{d:0,i:0,t:0};o[g][k]+=v;o[g].t+=v;};
-  Object.keys(byEx).forEach(n=>{const c=setCount(byEx[n]);if(!c)return;const g=exInfo(n).group;add(g,"d",c);secOf(n).forEach(x=>{if(x!==g)add(x,"i",c*.5);});});return o;}
+  Object.keys(byEx).forEach(n=>{const c=setCount(byEx[n]);if(!c)return;if(CIRC[n]){CIRC[n].forEach(x=>add(x,"i",c*.5));return;}const g=exInfo(n).group;add(g,"d",c);secOf(n).forEach(x=>{if(x!==g)add(x,"i",c*.5);});});return o;}
 function fs(v){return v%1?v.toFixed(1):String(v);}
 function dayLifts(d){return state.lifts.filter(l=>l.date===d);}
 function exLifts(n){return state.lifts.filter(l=>l.ex===n&&isTop(l));}
@@ -1022,7 +1026,7 @@ function renderGym(){
     const base=same||lastMine||(pa.length?pa[Math.min(cnt[side],pa.length-1)]:{w:ex.w,r:ex.r});
     const next='<div class="sr"><button class="sn tog'+(wu?" w":"")+'" data-ci="'+ci+'">'+(c.uni?side:"")+(wu?"W":(cnt[side]+1))+'</button><span class="pv">'+(wu?"warm-up":pv(cnt[side],side))+'</span><input type="number" inputmode="decimal" step="0.5" id="w_'+ci+'" value="'+(base&&base.w!=null?kg(wIn(base,c.load)):"")+'" placeholder="kg"><input type="number" inputmode="numeric" id="r_'+ci+'" value="'+(base&&base.r!=null?base.r:"")+'" placeholder="reps"><button class="ok" data-ci="'+ci+'">✓</button></div>';
     const ph=photoFor(n);
-    return '<div class="card ex"><div class="exh"><div><div class="exn">'+esc(n)+'</div><div class="exm">'+esc(ex.group)+(ex.prim?" · works "+esc(ex.prim.toLowerCase()):"")+(ex.sec?" · also "+esc(ex.sec.toLowerCase()):"")+'</div><div class="exm">Counts as 1 set for '+esc(ex.group)+(secOf(n).filter(x=>x!==ex.group).length?', half a set for '+secOf(n).filter(x=>x!==ex.group).join(" and "):'')+'</div></div><button class="del" data-rm="'+ci+'">✕</button></div>'+
+    return '<div class="card ex"><div class="exh"><div><div class="exn">'+esc(n)+'</div><div class="exm">'+esc(ex.group)+(ex.prim?" · works "+esc(ex.prim.toLowerCase()):"")+(ex.sec?" · also "+esc(ex.sec.toLowerCase()):"")+'</div><div class="exm">'+(CIRC[n]?'One ✓ per round. Each round counts as half a set for '+CIRC[n].join(", "):'Counts as 1 set for '+esc(ex.group)+(secOf(n).filter(x=>x!==ex.group).length?', half a set for '+secOf(n).filter(x=>x!==ex.group).join(" and "):''))+'</div></div><button class="del" data-rm="'+ci+'">✕</button></div>'+
       '<div class="prev">'+(ps&&ps.sets.length?"Last time, "+nice(ps.date)+": <b>"+setsText(ps.sets,c.uni)+"</b>":"First time logging this. Today sets your baseline.")+'</div>'+
       '<details class="frm"><summary>How to do it</summary>'+(ph?media(ph[0],"",ph[1]):"")+(FORM[n]?'<p>'+FORM[n]+'</p>':'')+'<a href="'+demo(n.replace(/\(.*\)/,"")+" proper form")+'" target="_blank" rel="noopener">Watch form videos ↗</a></details>'+
       '<details class="frm opt" data-ci="'+ci+'"'+(openOpt[n]?" open":"")+'><summary>Options: weight is '+(c.load==="side"?"per side":(c.load==="each"?"per hand":(c.load==="assist"?"the assistance":"the total")))+(c.uni?", one side at a time":"")+'</summary>'+
@@ -1068,7 +1072,7 @@ function renderGym(){
 
   const ws=weekStart(t),sets=groupSets(ws,t),lw=groupSets(shiftDay(ws,-7),shiftDay(ws,-1));
   $("gSets").innerHTML=GROUPS.filter(g=>g!=="Other"||sets[g]||lw[g]).map(g=>{const v=sets[g]||{t:0,i:0},p=lw[g]?lw[g].t:0;
-    return '<div class="prog"><div class="ph"><b>'+g+'</b><span>'+fs(v.t)+' sets'+(v.i?' · '+fs(v.i)+' from compound lifts':'')+'</span></div><div class="bar"><i style="width:'+Math.min(100,v.t*10)+'%"></i></div><div class="lw">Last week '+fs(p)+'</div></div>';}).join("");
+    return '<div class="prog"><div class="ph"><b>'+g+'</b><span>'+fs(v.t)+' sets'+(v.i?' · '+fs(v.i)+' from compound lifts and circuits':'')+'</span></div><div class="bar"><i style="width:'+Math.min(100,v.t*10)+'%"></i></div><div class="lw">Last week '+fs(p)+'</div></div>';}).join("");
 
   const items=[...new Set(state.lifts.filter(isTop).map(l=>l.ex))].map(n=>{const L=exLifts(n),by={};L.forEach(l=>{by[l.date]=Math.max(by[l.date]||0,score(l));});
     const ds=Object.keys(by).sort(),ld=ds[ds.length-1],lastSets=L.filter(l=>l.date===ld),best=L.reduce((m,l)=>score(l)>score(m)?l:m,L[0]);
